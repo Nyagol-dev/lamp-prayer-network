@@ -6,6 +6,14 @@ import prayingHandsIcon from "@/assets/praying-hands-icon.png";
 import globeLightIcon from "@/assets/globe-light-icon.png";
 import peopleHandsIcon from "@/assets/people-hands-icon.png";
 import ReactCountryFlag from "react-country-flag";
+import { CSSProperties } from "react";
+
+const flagStyle: CSSProperties = {
+  width: '100%',
+  height: '100%',
+  objectFit: 'cover',
+  borderRadius: '50%',
+};
 
 // Array of country codes and names
 const countries = [
@@ -138,12 +146,7 @@ const Home = () => {
                   <ReactCountryFlag 
                     countryCode={country.code}
                     svg
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'cover',
-                      borderRadius: '50%',
-                    }}
+                    style={flagStyle}
                     title={country.code}
                     aria-label={country.name}
                   />
