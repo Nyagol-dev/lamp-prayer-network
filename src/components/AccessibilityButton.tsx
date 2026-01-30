@@ -24,7 +24,6 @@ interface AccessibilitySettings {
   fontSize: number;
   reducedMotion: boolean;
   screenReader: boolean;
-  voiceCommands: boolean;
   keyboardNavigation: boolean;
   focusIndicators: boolean;
   colorBlindMode: boolean;
@@ -36,13 +35,10 @@ const AccessibilityButton = () => {
     fontSize: 16,
     reducedMotion: false,
     screenReader: false,
-    voiceCommands: false,
     keyboardNavigation: true,
     focusIndicators: true,
     colorBlindMode: false,
   });
-
-  const [isListening, setIsListening] = useState(false);
 
   // Apply accessibility settings to document
   useEffect(() => {
@@ -79,37 +75,6 @@ const AccessibilityButton = () => {
       root.classList.remove('enhanced-focus');
     }
   }, [settings]);
-
-  // Voice commands simulation
-  useEffect(() => {
-    if (settings.voiceCommands && 'webkitSpeechRecognition' in window) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const recognition = new (window as any).webkitSpeechRecognition();
-      recognition.continuous = true;
-      recognition.interimResults = true;
-
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      recognition.onresult = (event: any) => {
-        const command = event.results[event.results.length - 1][0].transcript.toLowerCase();
-        
-        if (command.includes('start lesson')) {
-          console.log('Voice command: Starting lesson');
-        } else if (command.includes('go to dashboard')) {
-          console.log('Voice command: Navigating to dashboard');
-        } else if (command.includes('show progress')) {
-          console.log('Voice command: Showing progress');
-        }
-      };
-
-      if (isListening) {
-        recognition.start();
-      } else {
-        recognition.stop();
-      }
-
-      return () => recognition.stop();
-    }
-  }, [settings.voiceCommands, isListening]);
 
   const updateSetting = (key: keyof AccessibilitySettings, value: boolean | number) => {
     setSettings(prev => ({ ...prev, [key]: value }));
@@ -230,11 +195,11 @@ const AccessibilityButton = () => {
             </div>
           </div>
 
-          {/* Audio & Voice Settings */}
+          {/* Audio Settings */}
           <div className="space-y-4">
             <h3 className="font-semibold flex items-center gap-2">
               <Volume2 className="h-4 w-4" />
-              Audio & Voice
+              Audio Settings
             </h3>
             
             <div className="flex items-center justify-between">
@@ -246,30 +211,6 @@ const AccessibilityButton = () => {
                 checked={settings.screenReader}
                 onCheckedChange={(checked) => updateSetting('screenReader', checked)}
               />
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <label htmlFor="voice-commands" className="text-sm font-medium">
-                  Voice Commands
-                </label>
-                <Switch
-                  id="voice-commands"
-                  checked={settings.voiceCommands}
-                  onCheckedChange={(checked) => updateSetting('voiceCommands', checked)}
-                />
-              </div>
-              
-              {settings.voiceCommands && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsListening(!isListening)}
-                  className={`w-full ${isListening ? 'bg-red-50 border-red-200' : ''}`}
-                >
-                  {isListening ? 'Stop Listening' : 'Start Voice Commands'}
-                </Button>
-              )}
             </div>
           </div>
 
@@ -302,7 +243,6 @@ const AccessibilityButton = () => {
                   fontSize: 16,
                   reducedMotion: false,
                   screenReader: false,
-                  voiceCommands: false,
                   keyboardNavigation: true,
                   focusIndicators: true,
                   colorBlindMode: false,
