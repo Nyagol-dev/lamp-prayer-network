@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Slider } from '@/components/ui/slider';
@@ -43,6 +43,8 @@ const AccessibilityButton = () => {
   });
 
   const [isListening, setIsListening] = useState(false);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const announcementRef = useRef<HTMLDivElement | null>(null);
 
   // Apply accessibility settings to document
   useEffect(() => {
@@ -115,15 +117,37 @@ const AccessibilityButton = () => {
     setSettings(prev => ({ ...prev, [key]: value }));
   };
 
+  // Setup persistent announcement element
+  useEffect(() => {
+    const announcement = document.createElement('div');
+    announcement.setAttribute('aria-live', 'polite');
+    announcement.setAttribute('aria-atomic', 'true');
+    announcement.className = 'sr-only';
+    document.body.appendChild(announcement);
+    announcementRef.current = announcement;
+
+    return () => {
+      document.body.removeChild(announcement);
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+  }, []);
+
   const announceForScreenReader = (message: string) => {
-    if (settings.screenReader) {
-      const announcement = document.createElement('div');
-      announcement.setAttribute('aria-live', 'polite');
-      announcement.setAttribute('aria-atomic', 'true');
-      announcement.className = 'sr-only';
-      announcement.textContent = message;
-      document.body.appendChild(announcement);
-      setTimeout(() => document.body.removeChild(announcement), 1000);
+    if (settings.screenReader && announcementRef.current) {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+
+      announcementRef.current.textContent = message;
+
+      timeoutRef.current = setTimeout(() => {
+        if (announcementRef.current) {
+          announcementRef.current.textContent = '';
+        }
+        timeoutRef.current = null;
+      }, 1000);
     }
   };
 
